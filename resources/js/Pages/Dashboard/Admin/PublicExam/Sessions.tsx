@@ -21,6 +21,7 @@ import {
 } from "@/Components/Dashboard/Admin/Exam/ExamAdminUi";
 import { confirmAction, showErrorToast, showSuccessToast } from "@/utils/swal";
 import type { PageProps } from "@/types";
+import { useSessionState } from "@/hooks/useSessionState";
 
 type PackageInfo = { id: number; title: string; code: string; subject_name: string };
 type Session = {
@@ -62,9 +63,9 @@ export default function PublicSessions({ sessions, packages, stats, examTimezone
 
     usePoll(5000, { only: ["sessions", "stats"] });
 
-    const [search, setSearch] = useState("");
-    const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-    const [sortBy, setSortBy] = useState<SortOption>("newest");
+    const [search, setSearch] = useSessionState("admin:public-exams:sessions:search", "");
+    const [statusFilter, setStatusFilter] = useSessionState<StatusFilter>("admin:public-exams:sessions:status", "all");
+    const [sortBy, setSortBy] = useSessionState<SortOption>("admin:public-exams:sessions:sort", "newest");
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<Session | null>(null);
     const [busy, setBusy] = useState(false);

@@ -4,6 +4,7 @@ import RichExamText from "@/Components/Exam/Shared/RichExamText";
 import { EmptyState, StatusPill, inputClass } from "@/Components/Dashboard/Admin/Exam/ExamAdminUi";
 import { confirmAction } from "@/utils/swal";
 import type { ExamQuestionPreview } from "@/types/exam";
+import { useSessionState } from "@/hooks/useSessionState";
 
 type Props = {
     questions: ExamQuestionPreview[];
@@ -15,7 +16,7 @@ type Props = {
  * Extracted from PackageShow to keep the page lean and memoized for performance.
  */
 function QuestionBankTableInner({ questions, packageId }: Props) {
-    const [searchQuery, setSearchQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useSessionState(`admin:exam:questions:${packageId ?? "all"}:search`, "");
     const [perPage, setPerPage] = useState<number>(50);
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [expandedQuestionId, setExpandedQuestionId] = useState<number | null>(null);

@@ -15,11 +15,12 @@ import { typeTheme } from "@/Components/Dashboard/Candidate/Calendar/constants";
 import { CalendarEvent, CalendarEventType, CalendarPageProps, DateMeta } from "@/Components/Dashboard/Candidate/Calendar/types";
 import { emptyForm, formatHijri, formatWeton, toIsoDate } from "@/Components/Dashboard/Candidate/Calendar/utils";
 import DashboardSplitLayout from "@/Layouts/DashboardSplitLayout";
+import { useSessionState } from "@/hooks/useSessionState";
 
 export default function CalendarPage({ candidate, settings, endpoints }: CalendarPageProps) {
     const [events, setEvents] = useState<CalendarEvent[]>([]);
     const [dateMeta, setDateMeta] = useState<Record<string, DateMeta>>({});
-    const [activeFilter, setActiveFilter] = useState<CalendarEventType | "all">("all");
+    const [activeFilter, setActiveFilter] = useSessionState<CalendarEventType | "all">("admin:calendar:event-filter", "all");
     const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
     const [formOpen, setFormOpen] = useState(false);
     const [form, setForm] = useState(emptyForm());

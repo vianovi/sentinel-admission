@@ -10,6 +10,7 @@ import {
 } from "@/Components/Dashboard/Admin/Exam/ExamAdminUi";
 import SystemWorkspaceTabs from "@/Components/Dashboard/Admin/System/SystemWorkspaceTabs";
 import { confirmAction, showSuccessToast, showErrorToast } from "@/utils/swal";
+import { useSessionState } from "@/hooks/useSessionState";
 
 export type TrashItem = {
     id: number;
@@ -39,7 +40,7 @@ type Props = {
 };
 
 export default function TrashMedia({ items, filters, stats }: Props) {
-    const [search, setSearch] = useState(filters.search || "");
+    const [search, setSearch] = useSessionState("admin:trash:media:search", filters.search || "");
     const [previewImage, setPreviewImage] = useState<string | null>(null);
 
     const handleSearch = (e: React.FormEvent) => {

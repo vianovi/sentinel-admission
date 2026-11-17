@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
+import { useSessionState } from "@/hooks/useSessionState";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 
 type CandidateSummary = {
@@ -75,10 +76,10 @@ const statusOptions = [
 ];
 
 export default function StaffExamResults({ attempts, filters, sessions }: Props) {
-    const [search, setSearch] = useState(filters.search ?? "");
-    const [status, setStatus] = useState(filters.status ?? "");
-    const [passed, setPassed] = useState(filters.passed ?? "");
-    const [session, setSession] = useState(filters.session ?? "");
+    const [search, setSearch] = useSessionState("staff:exam-results:search", filters.search ?? "");
+    const [status, setStatus] = useSessionState("staff:exam-results:status", filters.status ?? "");
+    const [passed, setPassed] = useSessionState("staff:exam-results:passed", filters.passed ?? "");
+    const [session, setSession] = useSessionState("staff:exam-results:session", filters.session ?? "");
 
     const applyFilters = (event: FormEvent) => {
         event.preventDefault();

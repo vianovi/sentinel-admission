@@ -11,6 +11,7 @@ import {
 import SystemWorkspaceTabs from "@/Components/Dashboard/Admin/System/SystemWorkspaceTabs";
 import ActivityLogTable from "@/Components/Dashboard/Admin/System/ActivityLogTable";
 import ActivityLogModal from "@/Components/Dashboard/Admin/System/ActivityLogModal";
+import { useSessionState } from "@/hooks/useSessionState";
 
 export type ActivityLog = {
     id: number;
@@ -55,9 +56,9 @@ type Props = {
 };
 
 export default function ActivityLogs({ logs, filters, stats }: Props) {
-    const [search, setSearch] = useState(filters.search || "");
-    const [module, setModule] = useState(filters.module || "all");
-    const [period, setPeriod] = useState(filters.period || "all");
+    const [search, setSearch] = useSessionState("admin:activity-logs:search", filters.search || "");
+    const [module, setModule] = useSessionState("admin:activity-logs:module", filters.module || "all");
+    const [period, setPeriod] = useSessionState("admin:activity-logs:period", filters.period || "all");
     const [selectedLog, setSelectedLog] = useState<ActivityLog | null>(null);
 
     const handleFilter = (e?: FormEvent) => {

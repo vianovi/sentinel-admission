@@ -20,6 +20,7 @@ import {
 } from "@/Components/Dashboard/Admin/Exam/ExamAdminUi";
 import { confirmAction, showSuccessToast, showErrorToast } from "@/utils/swal";
 import type { PageProps } from "@/types";
+import { useSessionState } from "@/hooks/useSessionState";
 
 type Package = {
     id: number;
@@ -56,10 +57,10 @@ export default function PublicPackages({ packages, subjects, stats }: Props) {
     const selectStyles = makeSelectStyles(false, theme === "dark");
 
     // Filter & search states
-    const [search, setSearch] = useState("");
-    const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-    const [subjectFilter, setSubjectFilter] = useState<string>("all");
-    const [sortBy, setSortBy] = useState<SortOption>("newest");
+    const [search, setSearch] = useSessionState("admin:public-exams:packages:search", "");
+    const [statusFilter, setStatusFilter] = useSessionState<StatusFilter>("admin:public-exams:packages:status", "all");
+    const [subjectFilter, setSubjectFilter] = useSessionState<string>("admin:public-exams:packages:subject", "all");
+    const [sortBy, setSortBy] = useSessionState<SortOption>("admin:public-exams:packages:sort", "newest");
 
     // Package Form Modal states
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);

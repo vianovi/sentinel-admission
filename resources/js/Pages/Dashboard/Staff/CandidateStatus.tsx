@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
+import { useSessionState } from "@/hooks/useSessionState";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
     ActionNeededBadge,
@@ -275,7 +276,7 @@ function DetailLine({ label, value }: { label: string; value: string | null }) {
 }
 
 export default function CandidateStatus({ rows, summary, waves, programs, filters }: Props) {
-    const [search, setSearch] = useState(filters.search ?? "");
+    const [search, setSearch] = useSessionState("staff:candidates:status:search", filters.search ?? "");
     const [selectedId, setSelectedId] = useState<number | null>(rows[0]?.id ?? null);
     const selected = useMemo(
         () => rows.find((row) => row.id === selectedId) ?? rows[0] ?? null,

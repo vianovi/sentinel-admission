@@ -17,6 +17,7 @@ import {
     BackLink,
 } from "@/Components/Dashboard/Admin/Exam/ExamAdminUi";
 import type { PageProps } from "@/types";
+import { useSessionState } from "@/hooks/useSessionState";
 import { confirmAction, showErrorToast } from "@/utils/swal";
 import axios from "axios";
 
@@ -119,10 +120,10 @@ const statusOptions = [
 export default function PublicResults({ participants, sessions, filters, stats }: Props) {
     const { flash } = usePage<PageProps>().props;
 
-    const [search, setSearch] = useState(filters.search ?? "");
-    const [status, setStatus] = useState(filters.status ?? "");
-    const [passed, setPassed] = useState(filters.passed ?? "");
-    const [session, setSession] = useState(filters.session ? String(filters.session) : "");
+    const [search, setSearch] = useSessionState("admin:public-exams:results:search", filters.search ?? "");
+    const [status, setStatus] = useSessionState("admin:public-exams:results:status", filters.status ?? "");
+    const [passed, setPassed] = useSessionState("admin:public-exams:results:passed", filters.passed ?? "");
+    const [session, setSession] = useSessionState("admin:public-exams:results:session", filters.session ? String(filters.session) : "");
     const [busyParticipantId, setBusyParticipantId] = useState<number | null>(null);
     const [detailParticipant, setDetailParticipant] = useState<Participant | null>(null);
     const [answerReview, setAnswerReview] = useState<AnswerReview | null>(null);

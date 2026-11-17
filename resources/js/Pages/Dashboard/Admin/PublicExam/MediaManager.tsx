@@ -16,6 +16,7 @@ import {
 } from "@/Components/Dashboard/Admin/Exam/ExamAdminUi";
 import { swalDark, showSuccessToast, showErrorToast, confirmAction } from "@/utils/swal";
 import type { PageProps } from "@/types";
+import { useSessionState } from "@/hooks/useSessionState";
 
 type MediaFile = {
     name: string;
@@ -46,7 +47,7 @@ type Props = {
 
 export default function MediaManager({ media, total_used_count = 0 }: Props) {
     const { flash, errors: pageErrors } = usePage<PageProps & { errors: Record<string, string> }>().props;
-    const [searchQuery, setSearchQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useSessionState("admin:public-exams:media:search", "");
     const [selectedPreview, setSelectedPreview] = useState<MediaFile | null>(null);
     const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 

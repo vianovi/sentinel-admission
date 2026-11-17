@@ -10,6 +10,7 @@ import {
 } from "@/Components/Dashboard/Admin/Exam/ExamAdminUi";
 import SystemWorkspaceTabs from "@/Components/Dashboard/Admin/System/SystemWorkspaceTabs";
 import { confirmAction, showSuccessToast, showErrorToast } from "@/utils/swal";
+import { useSessionState } from "@/hooks/useSessionState";
 
 export type TrashedCandidate = {
     id: number;
@@ -43,7 +44,7 @@ type Props = {
 };
 
 export default function TrashCandidates({ items, filters, stats }: Props) {
-    const [search, setSearch] = useState(filters.search || "");
+    const [search, setSearch] = useSessionState("admin:trash:candidates:search", filters.search || "");
     const [selectedDraft, setSelectedDraft] = useState<TrashedCandidate | null>(null);
 
     const handleSearch = (e: React.FormEvent) => {

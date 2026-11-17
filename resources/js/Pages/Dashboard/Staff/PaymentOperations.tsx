@@ -3,6 +3,7 @@ import { Head, Link, router, usePage } from "@inertiajs/react";
 import Swal from "sweetalert2";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import type { PageProps } from "@/types";
+import { useSessionState } from "@/hooks/useSessionState";
 
 type PaymentStatus = "pending" | "paid" | "failed" | "expired" | "cancelled";
 type PaymentChannel = "gateway" | "transfer" | "cash";
@@ -256,7 +257,7 @@ export default function StaffPaymentOperations({
     filters,
 }: Props) {
     const { flash } = usePage<PageProps>().props;
-    const [search, setSearch] = useState(filters.search ?? "");
+    const [search, setSearch] = useSessionState("staff:payments:search", filters.search ?? "");
     const [selectedId, setSelectedId] = useState<number | null>(payments.data[0]?.id ?? null);
     const [reviewStatus, setReviewStatus] = useState<"verified" | "rejected">("verified");
     const [reviewReason, setReviewReason] = useState("");
