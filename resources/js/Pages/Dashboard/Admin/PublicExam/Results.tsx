@@ -26,6 +26,7 @@ type Participant = {
     participant_code: string;
     name: string;
     school_origin: string;
+    address: string | null;
     status: string;
     average_score: number | null;
     is_passed: boolean | null;
@@ -376,7 +377,7 @@ export default function PublicResults({ participants, sessions, filters, stats }
                                                     </td>
                                                     <td className="p-3">
                                                         <div className="font-semibold text-slate-900 dark:text-white">{p.name}</div>
-                                                        <div className="text-[11px] text-slate-400">{p.school_origin}</div>
+                                                        <div className="text-[11px] text-slate-400">{p.school_origin} · {p.address || "Alamat belum diisi"}</div>
                                                     </td>
                                                     <td className="p-3 font-medium text-slate-600 dark:text-slate-300">
                                                         {p.session_title}

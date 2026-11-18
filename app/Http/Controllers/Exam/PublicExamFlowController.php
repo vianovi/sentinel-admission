@@ -43,6 +43,7 @@ class PublicExamFlowController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'school_origin' => ['required', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:1000'],
             'entry_key' => ['required', 'uuid'],
         ]);
 
@@ -73,7 +74,7 @@ class PublicExamFlowController extends Controller
                 'exam_public_session_id' => $session->id,
                 'exam_public_session_token_id' => $access->id,
                 'participant_code' => Str::upper(Str::random(16)),
-                'name' => $data['name'], 'school_origin' => $data['school_origin'],
+                'name' => $data['name'], 'school_origin' => $data['school_origin'], 'address' => $data['address'] ?? null,
                 'session_secret' => hash('sha256', $secret),
                 'started_at' => now(), 'created_at' => now(), 'updated_at' => now(),
             ]);
@@ -99,7 +100,7 @@ class PublicExamFlowController extends Controller
         $result = $this->results->refresh($person->id);
 
         return response()->json([
-            'participant' => ['id' => $person->id, 'name' => $person->name, 'school_origin' => $person->school_origin],
+            'participant' => ['id' => $person->id, 'name' => $person->name, 'school_origin' => $person->school_origin, 'address' => $person->address],
             'session' => ['title' => $session->title, 'order_type' => $session->order_type, 'time_source' => $session->time_source ?? 'server'],
             'packages' => $packages,
             'attempts' => DB::table('exam_public_subject_attempts')->where('exam_public_participant_id', $person->id)

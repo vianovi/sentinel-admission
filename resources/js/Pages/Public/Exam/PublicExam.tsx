@@ -36,7 +36,7 @@ type AttemptSummary = {
     expires_at: string;
 };
 type Dashboard = {
-    participant: { id: number; name: string; school_origin?: string };
+    participant: { id: number; name: string; school_origin?: string; address?: string | null };
     session: { title: string; order_type: string };
     packages: Package[];
     attempts: AttemptSummary[];
@@ -89,6 +89,7 @@ export default function PublicExam() {
     );
     const [name, setName] = useState('');
     const [school, setSchool] = useState('');
+    const [address, setAddress] = useState('');
     const [session, setSession] = useState<SessionInfo | null>(null);
     const [participant, setParticipant] = useState<number | null>(null);
     const [dashboard, setDashboard] = useState<Dashboard | null>(null);
@@ -219,6 +220,7 @@ export default function PublicExam() {
                         {
                             name: name.trim(),
                             school_origin: school.trim(),
+                            address: address.trim(),
                             entry_key: entryKey,
                         },
                     )
@@ -325,11 +327,13 @@ export default function PublicExam() {
                             session={session}
                             name={name}
                             school={school}
+                            address={address}
                             themeMode={theme}
                             busy={busy}
                             error={error}
                             onNameChange={setName}
                             onSchoolChange={setSchool}
+                            onAddressChange={setAddress}
                             onSubmit={join}
                             onChangeToken={() => {
                                 setSession(null);

@@ -169,7 +169,7 @@ class PublicExamPagesController extends Controller
 
         $participants = (clone $query)
             ->orderByDesc('participant.id')
-            ->paginate(25, ['participant.id', 'participant.participant_code', 'participant.name', 'participant.school_origin', 'participant.status', 'participant.average_score', 'participant.is_passed', 'participant.completed_at', 'participant.exam_public_session_id', 'session.title as session_title'])
+            ->paginate(25, ['participant.id', 'participant.participant_code', 'participant.name', 'participant.school_origin', 'participant.address', 'participant.status', 'participant.average_score', 'participant.is_passed', 'participant.completed_at', 'participant.exam_public_session_id', 'session.title as session_title'])
             ->withQueryString();
 
         $participantAttempts = DB::table('exam_public_subject_attempts')

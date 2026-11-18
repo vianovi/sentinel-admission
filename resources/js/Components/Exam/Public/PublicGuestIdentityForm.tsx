@@ -10,11 +10,13 @@ type Props = {
     session: SessionInfo;
     name: string;
     school: string;
+    address: string;
     themeMode: 'dark' | 'light';
     busy: boolean;
     error: string;
     onNameChange: (value: string) => void;
     onSchoolChange: (value: string) => void;
+    onAddressChange: (value: string) => void;
     onSubmit: (event: FormEvent<HTMLFormElement>) => void;
     onChangeToken: () => void;
 };
@@ -26,11 +28,13 @@ export default function PublicGuestIdentityForm({
     session,
     name,
     school,
+    address,
     themeMode,
     busy,
     error,
     onNameChange,
     onSchoolChange,
+    onAddressChange,
     onSubmit,
     onChangeToken,
 }: Props) {
@@ -227,6 +231,11 @@ export default function PublicGuestIdentityForm({
                                         : 'border-slate-300 bg-slate-50 text-slate-900 placeholder:text-slate-400'
                                 }`}
                             />
+                        </div>
+
+                        <div>
+                            <label htmlFor="participant-address" className={`block text-xs font-bold sm:text-sm ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>Alamat Domisili <span className="text-red-500">*</span></label>
+                            <textarea id="participant-address" required maxLength={1000} rows={3} autoComplete="street-address" value={address} onChange={(event) => onAddressChange(event.target.value)} placeholder="Contoh: Dusun..., Desa..., Kecamatan..." className={`${inputClass} resize-y ${isDark ? 'border-white/10 bg-slate-950 text-white placeholder:text-slate-700' : 'border-slate-300 bg-slate-50 text-slate-900 placeholder:text-slate-400'}`} />
                         </div>
 
                         <div className="flex flex-col gap-2 pt-3 sm:flex-row">

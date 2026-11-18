@@ -202,6 +202,20 @@ test('public exam heartbeat records participant state and current question posit
         ->last_seen_at->not->toBeNull();
 });
 
+test('public participant identity stores the submitted address', function () {
+    publicFlowFixture();
+
+    $response = $this->postJson(route('public-exam.join', 'ROOM01'), [
+        'name' => 'Anak A',
+        'school_origin' => 'SD Asal',
+        'address' => 'Jl. Pendidikan No. 1, Banjarnegara',
+        'entry_key' => (string) \Illuminate\Support\Str::uuid(),
+    ])->assertSuccessful();
+
+    expect(DB::table('exam_public_participants')->where('id', $response->json('participant_id'))->value('address'))
+        ->toBe('Jl. Pendidikan No. 1, Banjarnegara');
+});
+
 test('sequential session blocks skipping its first subject', function () {
     [, $packages] = publicFlowFixture('sequential');
     $join = $this->postJson(route('public-exam.join', 'ROOM01'), ['name' => 'Anak A', 'school_origin' => 'SD Asal', 'entry_key' => (string) \Illuminate\Support\Str::uuid()]);
