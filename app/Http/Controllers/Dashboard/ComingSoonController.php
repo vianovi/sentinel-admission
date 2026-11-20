@@ -64,6 +64,12 @@ class ComingSoonController extends Controller
             'back_url' => '/dashboard/staff',
             'back_label' => 'Kembali ke Dashboard Staff',
         ],
+        'staff.feature-in-progress' => [
+            'title' => 'Fitur Staff Sedang Disiapkan',
+            'description' => 'Menu ini sudah disiapkan dalam dashboard Staff dan akan dibuka setelah alur operasionalnya selesai dikembangkan.',
+            'back_url' => '/dashboard/staff',
+            'back_label' => 'Kembali ke Dashboard Staff',
+        ],
         'staff.exam-sessions' => [
             'title' => 'Sesi Ujian',
             'description' => 'Halaman sesi ujian untuk staff akan dibuka setelah kebutuhan monitoring sesi final.',

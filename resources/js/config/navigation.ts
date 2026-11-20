@@ -131,6 +131,7 @@ export const navigationConfig: Record<string, NavGroup[]> = {
                 {
                     label: "Kandidat",
                     icon: "fa-solid fa-users",
+                    comingSoon: true,
                     activeRules: [
                         { path: "/dashboard/staff/candidates" },
                         { path: "/dashboard/staff/change-requests" },
@@ -176,6 +177,7 @@ export const navigationConfig: Record<string, NavGroup[]> = {
                 {
                     label: "Verifikasi",
                     icon: "fa-solid fa-clipboard-check",
+                    comingSoon: true,
                     children: [
                         {
                             label: "Review Dokumen",
@@ -192,14 +194,23 @@ export const navigationConfig: Record<string, NavGroup[]> = {
                     ],
                 },
                 {
-                    label: "Seleksi",
+                    label: "Seleksi Internal",
                     icon: "fa-solid fa-file-pen",
+                    comingSoon: true,
                     children: [
                         { label: "Hasil Ujian", href: "/dashboard/staff/exams/results", icon: "fa-solid fa-list-check" },
                         { label: "Sesi Ujian", href: "/dashboard/staff/exams/sessions", icon: "fa-solid fa-calendar-check", comingSoon: true },
                     ],
                 },
-                { label: "Rekap / Laporan", href: "/dashboard/staff/reports", icon: "fa-solid fa-chart-line" },
+                {
+                    label: "Ujian Praktik",
+                    icon: "fa-solid fa-person-praying",
+                    children: [
+                        { label: "Praktik Membaca Quran", href: "/dashboard/staff/practical-exams/quran", icon: "fa-solid fa-book-quran" },
+                        { label: "Praktik Sholat", href: "/dashboard/staff/practical-exams/prayer", icon: "fa-solid fa-person-praying" },
+                    ],
+                },
+                { label: "Rekap / Laporan", href: "/dashboard/staff/reports", icon: "fa-solid fa-chart-line", comingSoon: true },
             ],
         },
         {

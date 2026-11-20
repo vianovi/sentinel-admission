@@ -1,5 +1,5 @@
 import React, { useEffect, useState, type ReactNode } from "react";
-import { Head, router } from "@inertiajs/react";
+import { Head, router, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Pagination from "@/Components/Dashboard/Admin/Users/UserPagination";
 import UserStatCards from "@/Components/Dashboard/Admin/Users/UserStatCards";
@@ -7,6 +7,9 @@ import UserCharts from "@/Components/Dashboard/Admin/Users/UserCharts";
 import UserFilters from "@/Components/Dashboard/Admin/Users/UserFilters";
 import UserTable from "@/Components/Dashboard/Admin/Users/UserTable";
 import { useSessionState } from "@/hooks/useSessionState";
+import { FlashMessage, PageHeader, primaryButtonClass, inputClass, labelClass, secondaryButtonClass } from "@/Components/Dashboard/Admin/Exam/ExamAdminUi";
+import PublicExamSummary from "@/Components/Exam/Admin/PublicExamSummary";
+import type { PageProps } from "@/types";
 
 type UserData = {
     id: number;
@@ -46,6 +49,9 @@ type Props = {
 };
 
 export default function Users({ users, filters = {}, programChoices, stats, flash }: Props) {
+    const { errors: pageErrors } = usePage<PageProps>().props;
+    const [showStaffForm, setShowStaffForm] = useState(false);
+    const staffForm = useForm({ name: "", email: "", whatsapp_number: "", password: "", password_confirmation: "" });
     const [search, setSearch] = useSessionState("admin:users:search", filters.search || "");
     const [roleFilter, setRoleFilter] = useSessionState("admin:users:role", filters.role || "all");
     const [statusFilter, setStatusFilter] = useSessionState("admin:users:status", filters.status || "all");
@@ -77,6 +83,17 @@ export default function Users({ users, filters = {}, programChoices, stats, flas
         });
     };
 
+    const submitStaff = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        staffForm.post(route("admin.users.store"), {
+            preserveScroll: true,
+            onSuccess: () => {
+                staffForm.reset();
+                setShowStaffForm(false);
+            },
+        });
+    };
+
     const statusChartData = [
         { name: 'Kandidat', value: stats.role_distribution.candidate, color: '#f59e0b' },
         { name: 'Mahasiswa', value: stats.role_distribution.student, color: '#3b82f6' },
@@ -88,49 +105,12 @@ export default function Users({ users, filters = {}, programChoices, stats, flas
         <>
             <Head title="Manajemen Pengguna" />
 
-            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8 font-sans">
-                {/* Header Section */}
-                <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                    <div>
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-lg shadow-amber-500/30">
-                                <i className="fa-solid fa-users text-xl" />
-                            </div>
-                            <div>
-                                <h1 className="font-display text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                                    Manajemen Pengguna
-                                </h1>
-                                <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
-                                    Kelola semua akun, hak akses, dan pantau aktivitas pengguna portal.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                        <button className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700/50">
-                            <i className="fa-solid fa-cloud-arrow-down" />
-                            <span>Export Data</span>
-                        </button>
-                        <button className="inline-flex items-center justify-center gap-2 rounded-xl border border-transparent bg-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-amber-500/30 transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
-                            <i className="fa-solid fa-user-plus" />
-                            <span>Tambah Pengguna</span>
-                        </button>
-                    </div>
-                </div>
+            <main className="min-w-0 space-y-5 pb-8">
+                <PageHeader title="Manajemen Pengguna" badge="ADMIN · AKUN & AKSES" description="Kelola akun portal dan siapkan penguji untuk ujian praktik." icon="fa-solid fa-users" actions={<button type="button" onClick={() => setShowStaffForm(true)} className={primaryButtonClass}><i className="fa-solid fa-user-plus" /> Tambah Staff Baru</button>} />
+                <FlashMessage value={flash?.success} type="success" />
+                <FlashMessage value={flash?.error ?? pageErrors.name ?? pageErrors.email ?? pageErrors.password} />
 
-                {flash?.success && (
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 shadow-sm flex items-center gap-3">
-                        <i className="fa-solid fa-circle-check text-emerald-500"></i>
-                        <span className="text-sm font-bold">{flash.success}</span>
-                    </div>
-                )}
-                
-                {flash?.error && (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400 shadow-sm flex items-center gap-3">
-                        <i className="fa-solid fa-circle-exclamation text-rose-500"></i>
-                        <span className="text-sm font-bold">{flash.error}</span>
-                    </div>
-                )}
+                <PublicExamSummary title="Ringkasan pengguna" value={stats.total} label="akun terdaftar" description="Distribusi akun portal saat ini" items={[{ label: "Staff aktif", value: stats.role_distribution.staff, description: "Siap menguji peserta", tone: "success" }, { label: "Admin", value: stats.role_distribution.admin, description: "Pengelola sistem" }, { label: "Nonaktif", value: stats.suspended, description: "Perlu ditinjau", tone: "warning" }]} progress={{ value: stats.active, total: stats.total, label: `${stats.active} dari ${stats.total} akun aktif` }} />
 
                 <UserStatCards stats={stats} />
                 
@@ -164,7 +144,8 @@ export default function Users({ users, filters = {}, programChoices, stats, flas
                         </div>
                     )}
                 </div>
-            </div>
+                {showStaffForm && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4" role="dialog" aria-modal="true" aria-labelledby="staff-form-title"><form onSubmit={submitStaff} className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#171f33]"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wide text-amber-500">Akun penguji</p><h2 id="staff-form-title" className="mt-1 text-lg font-black text-slate-900 dark:text-white">Tambah Staff Baru</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Staff dapat digunakan untuk mengelola dan menilai ujian praktik.</p></div><button type="button" onClick={() => setShowStaffForm(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-white" aria-label="Tutup"><i className="fa-solid fa-xmark" /></button></div>{([['name', 'Nama lengkap', 'text'], ['email', 'Email', 'email'], ['whatsapp_number', 'Nomor WhatsApp', 'tel'], ['password', 'Password', 'password'], ['password_confirmation', 'Konfirmasi password', 'password']] as const).map(([name, label, type]) => <div key={name}><label htmlFor={`staff-${name}`} className={labelClass}>{label}</label><input id={`staff-${name}`} type={type} value={staffForm.data[name]} onChange={(event) => staffForm.setData(name, event.target.value)} className={inputClass} autoComplete={type === 'password' ? 'new-password' : undefined} />{staffForm.errors[name] && <p className="mt-1 text-xs font-semibold text-rose-500">{staffForm.errors[name]}</p>}</div>)}<div className="flex justify-end gap-2"><button type="button" onClick={() => setShowStaffForm(false)} className={secondaryButtonClass}>Batal</button><button type="submit" disabled={staffForm.processing} className={primaryButtonClass}>{staffForm.processing ? 'Menyimpan…' : 'Simpan Staff'}</button></div></form></div>}
+            </main>
         </>
     );
 }

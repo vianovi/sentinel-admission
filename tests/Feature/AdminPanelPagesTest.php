@@ -26,6 +26,37 @@ it('can toggle user status', function () {
     $this->assertFalse($userToSuspend->fresh()->is_active);
 });
 
+it('allows an admin to create an active staff account', function () {
+    $response = $this->actingAs($this->admin)->post(route('admin.users.store'), [
+        'name' => 'Penguji Praktik',
+        'email' => 'penguji@example.test',
+        'whatsapp_number' => '628123456789',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    $this->assertDatabaseHas('users', [
+        'name' => 'Penguji Praktik',
+        'email' => 'penguji@example.test',
+        'role' => 'staff',
+        'is_active' => true,
+    ]);
+});
+
+it('validates staff account creation', function () {
+    $response = $this->actingAs($this->admin)->post(route('admin.users.store'), [
+        'name' => '',
+        'email' => 'not-an-email',
+        'password' => 'short',
+        'password_confirmation' => 'different',
+    ]);
+
+    $response->assertSessionHasErrors(['name', 'email', 'password']);
+});
+
 it('prevents admin from suspending themselves', function () {
     $response = $this->actingAs($this->admin)->post(route('admin.users.toggle-status', $this->admin));
 

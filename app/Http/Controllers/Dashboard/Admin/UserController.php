@@ -7,6 +7,8 @@ use App\Models\Candidate;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -149,5 +151,26 @@ class UserController extends Controller
         $status = $user->is_active ? 'diaktifkan' : 'ditangguhkan (suspend)';
 
         return back()->with('success', "Akun pengguna {$user->name} berhasil {$status}.");
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'whatsapp_number' => ['nullable', 'string', 'max:30'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'whatsapp_number' => $validated['whatsapp_number'] ?? null,
+            'password' => Hash::make($validated['password']),
+            'role' => 'staff',
+            'is_active' => true,
+        ]);
+
+        return back()->with('success', 'Staff baru berhasil ditambahkan.');
     }
 }

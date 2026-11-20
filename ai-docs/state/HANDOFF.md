@@ -1,3 +1,40 @@
+# 2026-11-20 Staff Praktik Sholat examiner name visibility
+
+- Staff roster and worksheet no longer query, send, or display the examiner's name or ID. The assessment status remains visible, and another Staff account still cannot edit an existing assessment. `examiner_id` continues to be stored from the authenticated Staff account for a future Admin recap; no Admin recap UI or aggregate-score policy was added.
+- Verification: `php artisan test --compact tests/Feature/StaffPracticalPrayerPageTest.php` passed (9 tests, 138 assertions), including absence of examiner fields in Staff Inertia props and persistence of `examiner_id`; Pint, `npx tsc --noEmit`, `npm run build`, editor Problems, and `git diff --check` passed. Build retained the existing stale Browserslist warning. Browser review is **HUMAN REVIEW REQUEST**; no Playwright used.
+- Branch `feature/practical-exam` at baseline `f63e400`; changes remain uncommitted. Demo MariaDB migration and Admin recap policy/placement remain pending per B-008. Next: owner reviews Staff layout and explicitly approves applying the pending migration before demo use.
+
+# 2026-11-20 Staff Praktik Sholat migration applied
+
+- Owner authorized the pending migration. The first attempt exposed MariaDB's 64-character constraint-name limit; the migration was corrected with explicit short names, the empty partial table was removed, and the migration was rerun successfully as batch 9 on `sentinel_admission_db`.
+- Verification: migration status reports `[9] Ran`; `php artisan db:table exam_public_prayer_assessments` confirms the expected columns, unique participant index, and examiner foreign-key index; `php artisan test --compact tests/Feature/StaffPracticalPrayerPageTest.php` passed (9 tests, 138 assertions); Pint passed. No participant or assessment data existed in the partial table.
+- Admin recap placement and subject/practical-result aggregation policy remain open. Browser review is **HUMAN REVIEW REQUEST**; no Playwright used.
+
+# 2026-11-20 Staff Praktik Sholat layout aligned with Admin Pengguna
+
+- Restyled only `resources/js/Pages/Dashboard/Staff/PracticalExam/Prayer.tsx` to use the established Admin Pengguna visual structure: shared slate PageHeader, amber PublicExamSummary, filter card, avatar-led participant table, pagination footer, and an on-demand 17-movement worksheet. Existing roster query, route, and score-policy hold remain unchanged.
+- Added a filter loading state and focus movement to the opened worksheet. No scoring or database writes were introduced.
+- Verification: `npx tsc --noEmit` passed; `php artisan test --compact tests/Feature/StaffPracticalPrayerPageTest.php` passed (3 tests, 41 assertions); `npm run build` passed; editor Problems found no errors. Browser layout/interactions remain **HUMAN REVIEW REQUEST** per user instruction; no Playwright was used.
+
+# 2026-11-20 Staff Praktik Sholat roster and assessment workspace
+
+- Added `staff.practical-exams.prayer` at `/dashboard/staff/practical-exams/prayer`, a Staff-only Inertia page using the completed participants in `exam_public_participants` grouped by public exam session. It exposes only identity fields, supports session/search/pagination, and has a participant worksheet showing the 17 movement slots from the supplied Google Sheet.
+- Staff sidebar now has `Ujian Praktik` with `Praktik Membaca Quran` (existing Coming Soon flow) and `Praktik Sholat` (live page). Other Staff menu placeholders remain unchanged.
+- Scoring inputs, save endpoint, realtime updates, and merging with subject exam results are intentionally not implemented: the examiner's per-movement scale and `Skore`→`Nilai` conversion have not been specified. No schema or participant data was changed.
+- Verification: `php artisan test --compact tests/Feature/StaffPracticalPrayerPageTest.php` (3 passed, 41 assertions); `vendor/bin/pint --dirty --format agent` passed; `npx tsc --noEmit` passed; `npm run build` passed (existing stale Browserslist warning); `git diff --check` passed; editor Problems found no errors. UI/browser behavior remains **HUMAN REVIEW REQUEST** because the user explicitly forbade Playwright.
+
+# 2026-11-20 practical exam staff account foundation
+
+- Branch `feature/practical-exam` now contains the first practical-exam support slice: Admin → Pengguna uses the Public Exam visual language, the CTA is `Tambah Staff Baru`, and an inline modal creates an active `staff` account with server-side validation.
+- Added `admin.users.store` with unique email, confirmed minimum-8-character password, and forced `staff` role. No schema or dependency changes.
+- Verification: `php artisan test --compact tests/Feature/AdminPanelPagesTest.php` — 8 passed / 51 assertions; `vendor/bin/pint --dirty --format agent`; `npx tsc --noEmit`; `npm run build` — passed with the existing stale Browserslist warning; `git diff --check` passed. Browser visual review remains `HUMAN VISUAL REVIEW REQUIRED`.
+
+- Staff dashboard navigation is now locked for every menu except Dashboard and Profil, including nested items and collapsed-sidebar flyouts. The Staff selection group is labeled `Seleksi Internal` and locked items retain the existing `Soon` treatment.
+- Verification: `npx tsc --noEmit`, `npm run build`, and `git diff --check` passed. Browser visual review remains `HUMAN VISUAL REVIEW REQUIRED`.
+
+- Follow-up: Staff menu parents and dropdowns remain clickable and visible. Every Staff item now navigates to the authenticated `staff.feature-in-progress` Coming Soon page, rather than being disabled in the sidebar. `Seleksi Internal` remains the group label.
+- Verification: Pint, Staff feature route registration, TypeScript, Vite build, and `git diff --check` passed. Existing stale Browserslist warning remains.
+
 # Audit Handoff
 
 ## 2026-11-17 deferred public-exam realtime monitoring and recovery revisions — record only
@@ -560,3 +597,26 @@ Do not trust this file if its Git state differs from the repository. Reconcile a
 - Admin monitoring polls every 10 seconds and displays current position, completed subjects, and last-seen time.
 - Verification: `php artisan test --compact tests/Feature/PublicExamFlowTest.php` passed (27 tests, 342 assertions); Pint passed; `npx tsc --noEmit` passed; `git diff --check` passed. Browser and MariaDB verification remain unverified.
 
+# 2026-11-20 Staff Praktik Sholat separate roster/worksheet and scoring preview
+
+- Split the existing Staff Sholat page into a participant roster and a per-participant worksheet at `staff.practical-exams.prayer.show`. The detail query permits only completed public-exam participants and exposes identity/session fields without the session secret.
+- Added 17 explicit 0/1/2 movement choices. Score is their sum (max 34); the final value is `(score / 34) * 100` only when all 17 are filled, including valid zero scores. This remains a local calculation preview: no save endpoint, schema change, or live data mutation. Leaving the page discards it, and the UI says so.
+- Verification: `php artisan test --compact tests/Feature/StaffPracticalPrayerPageTest.php` 4 passed / 61 assertions; `node --experimental-strip-types --test tests/js/prayerScore.test.mjs` 2 passed; `npx tsc --noEmit`, `npm run build`, `vendor/bin/pint --dirty --format agent`, `git diff --check`, editor Problems passed. Existing stale Browserslist warning remains. Browser layout/interaction review is **HUMAN REVIEW REQUEST** per owner; Playwright not used. Branch `feature/practical-exam`, baseline `f63e400`; no commit. Next: owner reviews UI and explicitly approves persistence/schema design if desired.
+
+# 2026-11-20 Staff Praktik Sholat Keterangan and production boundary
+
+- Added an optional, bounded, controlled Keterangan textarea to the separated Sholat worksheet. It is explicitly marked unsaved, matching the current calculation-only status. No schema, database, or result service changes.
+- Verification: `npx tsc --noEmit`, `npm run build`, `node --experimental-strip-types --test tests/js/prayerScore.test.mjs` (2 passed), `php artisan test --compact tests/Feature/StaffPracticalPrayerPageTest.php` (4 passed / 61 assertions), `git diff --check`, and editor Problems passed. Existing stale Browserslist warning. Playwright not used per owner; HUMAN REVIEW REQUEST.
+- Production blocker B-008: owner must decide persistence/edit policy, Keterangan meaning, and integration of practical with subject scores before any schema or aggregation changes. Branch `feature/practical-exam`, baseline `f63e400`; no commit. Next action: implement owner-approved persistence policy and verify on production-equivalent MariaDB, then request human UI review.
+
+# 2026-11-20 Staff Praktik Sholat persisted assessments
+
+- Owner clarified that staff must save practical scores and see who has been assessed. Added a new migration for one Sholat assessment per completed public-exam participant (17 points, score, percentage, Keterangan, examiner, timestamps, version). The server recomputes `sum(points) / 34 * 100`; Staff worksheet saves/loads values and the roster shows assessed status, value, and examiner, polling every 10 seconds. Only the original examiner can edit and stale versions cannot overwrite newer scores; identical retry is idempotent. Existing mapel result calculations remain unchanged pending an owner-defined combination policy.
+- Verification: `php artisan test --compact tests/Feature/StaffPracticalPrayerPageTest.php tests/Feature/PublicExamResultTest.php` passed (24 tests / 193 assertions, SQLite); `vendor/bin/pint --dirty --format agent`, `npx tsc --noEmit`, `npm run build`, targeted ESLint after Prettier, `git diff --check`, and editor Problems passed. Existing stale Browserslist warning. No Playwright per owner; HUMAN REVIEW REQUEST.
+- Deployment boundary: `app.env=demo`, default DB `mariadb`, database `sentinel_admission_db`; the exact new migration is Pending and was **not** applied to active data. B-008 records the required approval. Until migration runs, the Staff Sholat routes will query a missing table. MariaDB-specific concurrency and human UI review remain unverified. Branch `feature/practical-exam`, baseline `f63e400`; no commit. Next: obtain explicit owner approval for targeted demo migration, apply and smoke-check, then owner UI review.
+
+# 2026-11-20 Staff Praktik Membaca Quran
+
+- Added Staff Quran roster and worksheet under the same slate/amber theme as Prayer. Staff sees only completed public-exam participants, assessment status, three bounded inputs (Tajwid 0–30, Makhorijul 0–30, Kelancaran 0–40), remarks, and a direct sum out of 100. Examiner identity remains account-derived and hidden from Staff props.
+- Added `exam_public_quran_assessments` migration, Staff routes/controller, navigation link, and focused Pest coverage. Migration applied to MariaDB as batch 10.
+- Verification: Quran + Prayer feature tests passed (11 tests, 144 assertions), Pint passed, TypeScript passed, production build passed with the existing stale Browserslist warning. Browser review remains **HUMAN REVIEW REQUEST**; no Playwright used.

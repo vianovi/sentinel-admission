@@ -133,6 +133,8 @@ Route::middleware(['auth', RoleMiddleware::class.':admin'])
             ->name('payment-recap');
         Route::get('/users', [\App\Http\Controllers\Dashboard\Admin\UserController::class, 'index'])
             ->name('users.index');
+        Route::post('/users', [\App\Http\Controllers\Dashboard\Admin\UserController::class, 'store'])
+            ->name('users.store');
         Route::post('/users/{user}/toggle-status', [\App\Http\Controllers\Dashboard\Admin\UserController::class, 'toggleStatus'])
             ->name('users.toggle-status');
         Route::get('/profile', [AdminProfile::class, 'show'])

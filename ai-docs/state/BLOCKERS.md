@@ -1,5 +1,14 @@
 # Audit Blockers
 
+## B-008 — Practical Sholat demo migration and combined-result policy pending
+
+- Date: 2026-11-20
+- State: demo database migration applied; combined-result policy pending
+- Evidence: migration `2026_11_20_202249_create_exam_public_prayer_assessments_table` was applied to `sentinel_admission_db` as batch 9 after shortening MariaDB constraint names. The table was empty after the first failed DDL attempt and was recreated successfully with the participant unique key and examiner foreign key. Separately define whether and how Sholat and Quran values join subject results (weighting, passing rule, timing). Do not infer these from the spreadsheet image.
+- Owner action: define the Admin recap placement and the policy for joining Sholat and Quran values with subject results. Browser review remains human-owned; MariaDB-specific locking/concurrency remains unverified.
+- Verification: `php artisan test --compact tests/Feature/StaffPracticalPrayerPageTest.php` passed (9 tests / 138 assertions); Pint passed; migration status and table structure confirmed on MariaDB.
+
+
 ## B-007 — Local public exam attempt panel failed on unapplied security migration
 
 - Date: 2026-11-14

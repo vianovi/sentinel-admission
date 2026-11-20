@@ -208,6 +208,10 @@ export default function Sidebar({ role }: Props) {
     }, [candidateBasePath, currentUrl.path]);
 
     const getItemHref = useCallback((item: NavItem): string | undefined => {
+        if (role === "staff" && item.label !== "Dashboard" && item.label !== "Profil") {
+            return "/dashboard/staff/feature-in-progress";
+        }
+
         const candidateSection = item.staffCandidateSection ?? item.adminCandidateSection;
         const candidateStatus = item.staffCandidateStatus ?? item.adminCandidateStatus;
 
@@ -224,9 +228,18 @@ export default function Sidebar({ role }: Props) {
         if (!candidateSection) return item.href;
         if (!activeCandidateId) return item.href ?? candidateBasePath;
         return `${candidateBasePath}/${activeCandidateId}/${candidateSection}`;
-    }, [activeCandidateId, candidateBasePath]);
+    }, [activeCandidateId, candidateBasePath, role]);
 
     const getSubItemHref = useCallback((subItem: NavSubItem): string | undefined => {
+        if (role === "staff") {
+            return [
+                "/dashboard/staff/practical-exams/prayer",
+                "/dashboard/staff/practical-exams/quran",
+            ].includes(subItem.href ?? "")
+                ? subItem.href
+                : "/dashboard/staff/feature-in-progress";
+        }
+
         const candidateSection = subItem.staffCandidateSection ?? subItem.adminCandidateSection;
         const candidateStatus = subItem.staffCandidateStatus ?? subItem.adminCandidateStatus;
 
@@ -238,7 +251,7 @@ export default function Sidebar({ role }: Props) {
         if (!candidateSection) return subItem.href;
         if (!activeCandidateId) return subItem.href ?? candidateBasePath;
         return `${candidateBasePath}/${activeCandidateId}/${candidateSection}`;
-    }, [activeCandidateId, candidateBasePath]);
+    }, [activeCandidateId, candidateBasePath, role]);
 
     const isSubItemActive = useCallback((subItem: NavSubItem): boolean => {
         const candidateSection = subItem.staffCandidateSection ?? subItem.adminCandidateSection;

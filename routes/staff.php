@@ -4,6 +4,8 @@ use App\Http\Controllers\Dashboard\ChangeRequestController;
 use App\Http\Controllers\Dashboard\ComingSoonController;
 use App\Http\Controllers\Dashboard\SecureFileController;
 use App\Http\Controllers\Dashboard\Staff\IndexController as StaffDashboard;
+use App\Http\Controllers\Dashboard\Staff\PracticalPrayerController;
+use App\Http\Controllers\Dashboard\Staff\PracticalQuranController;
 use App\Http\Controllers\Dashboard\Staff\ProfileController as StaffProfile;
 use App\Http\Controllers\Dashboard\StatusPendaftaranController as InternalStatusPendaftaran;
 use App\Http\Middleware\RoleMiddleware;
@@ -18,6 +20,20 @@ Route::middleware(['auth', RoleMiddleware::class.':staff'])
         Route::get('/calendar', ComingSoonController::class)
             ->defaults('feature', 'staff.calendar')
             ->name('calendar');
+        Route::get('/feature-in-progress', ComingSoonController::class)
+            ->defaults('feature', 'staff.feature-in-progress')
+            ->name('feature-in-progress');
+        Route::get('/practical-exams/prayer', PracticalPrayerController::class)
+            ->name('practical-exams.prayer');
+        Route::get('/practical-exams/prayer/{participant}', [PracticalPrayerController::class, 'show'])
+            ->whereNumber('participant')
+            ->name('practical-exams.prayer.show');
+        Route::post('/practical-exams/prayer/{participant}/assessment', [PracticalPrayerController::class, 'storeAssessment'])
+            ->whereNumber('participant')
+            ->name('practical-exams.prayer.assessment.store');
+        Route::get('/practical-exams/quran', PracticalQuranController::class)->name('practical-exams.quran');
+        Route::get('/practical-exams/quran/{participant}', [PracticalQuranController::class, 'show'])->whereNumber('participant')->name('practical-exams.quran.show');
+        Route::post('/practical-exams/quran/{participant}/assessment', [PracticalQuranController::class, 'storeAssessment'])->whereNumber('participant')->name('practical-exams.quran.assessment.store');
 
         Route::get('/candidates', [StaffDashboard::class, 'candidates'])
             ->name('candidates.index');
