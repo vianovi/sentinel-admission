@@ -247,6 +247,11 @@ export default function PublicResults({ participants, sessions, filters, stats }
 
                 <FlashMessage value={flash.success} type="success" />
 
+                <nav aria-label="Jenis hasil ujian" className="flex flex-wrap gap-2 border-b border-slate-200 pb-4 dark:border-white/10">
+                    <Link href={route("admin.public-exams.results.index")} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-amber-500 px-4 text-sm font-bold text-slate-950 shadow-sm"><i className="fa-solid fa-file-lines" aria-hidden="true" /> Hasil Ujian Tulis</Link>
+                    <Link href={route("admin.public-exams.results.practical.index")} className={`${secondaryButtonClass} min-h-10 px-4`}><i className="fa-solid fa-person-praying" aria-hidden="true" /> Hasil Ujian Praktik</Link>
+                </nav>
+
                 <PublicExamSummary title="Ringkasan hasil ujian" value={stats.total} label="peserta" description="Rekap hasil ujian publik" items={[
                     { label: "Peserta lulus", value: stats.passed, description: "Sesuai ambang kelulusan", tone: "success" },
                     { label: "Belum lulus", value: stats.failed, description: "Sesuai ambang kelulusan", tone: "warning" },

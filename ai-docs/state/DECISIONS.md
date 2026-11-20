@@ -1,5 +1,13 @@
 # Durable Audit Decisions
 
+## D-014 — Practical-exam result uses an equal, complete-only average
+
+- Date: 2026-11-21
+- Status: owner-approved and implemented locally.
+- Decision: Admin practical results calculate `(nilai Quran + nilai Sholat) / 2` only when both assessments exist. The practical result is `Lulus` only when that unrounded value is strictly greater than `80`; exactly `80` is `Tidak lulus`. A missing assessment is `Belum lengkap`, with no derived value or pass/fail status.
+- Scope: Admin → Ujian Publik → Hasil Ujian → Hasil Ujian Praktik. Staff interfaces continue to hide examiner identity; Admin recap and exported XLSX show each assessment's staff examiner, values, and remarks.
+- Constraint: This result is an independent practical qualification. It does not alter existing written-subject averages, remedial logic, or participant-facing results.
+
 ## D-013 — Public exam failure remains final, with an internal evaluation marker
 
 - Date: 2026-11-15

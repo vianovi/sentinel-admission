@@ -37,6 +37,13 @@
 
 # Audit Handoff
 
+## 2026-11-21 Admin practical-exam recap
+
+- Added the Admin practical recap as a tab under Public Exam Results. The page shows only public-exam participants with completed written exams, both practical values, staff examiner names, remarks, final practice average, and `Belum lengkap` / `Lulus` / `Tidak lulus` state.
+- Owner-approved scoring policy: `(Quran + Sholat) / 2`, only after both values exist, and `Lulus` is strictly `> 80`; exact `80` fails. This does not alter written-exam scoring or remedial policy.
+- Added an XLSX download using the existing OpenSpout dependency. It includes participant/session identity, Quran/Sholat values, Sholat raw score, examiner names, remarks, practical average, and practice status. Spreadsheet formula-like text is emitted as plain text.
+- Verification: `php artisan test --compact tests/Feature/AdminPracticalExamResultsTest.php tests/Feature/PublicExamAdminPagesTest.php` passed (12 tests / 259 assertions); `vendor/bin/pint --dirty --format agent`, `npx tsc --noEmit`, Vite production build, route registration, `git diff --check`, and editor diagnostics passed. Browser verification is **HUMAN VISUAL REVIEW REQUIRED**; no Playwright used.
+
 ## 2026-11-17 deferred public-exam realtime monitoring and recovery revisions — record only
 
 - Owner explicitly requested recording only; do not implement until a later instruction.

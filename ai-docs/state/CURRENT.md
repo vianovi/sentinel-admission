@@ -2,14 +2,14 @@
 
 - Execution mode: `active`
 - Master status: `in_progress`
-- Active task: `feat/public-exam-rebuild`
-- Active slice: `public-exam-monitoring-heartbeat`
+- Active task: `feat/practical-exam`
+- Active slice: `admin-practical-exam-recap`
 - Slice phase: `implemented_code_verified`
 - Repository root: `/home/silinux/Documents/MyPlaygraund/Laravel-Project/sentinel-admission`
-- Current branch: `feature/public-exam-rebuild`
-- Latest work: `Replaced the public join IP-only 5/min limiter with per-device and classroom-network limits; added repeated-submit guard. Earlier session/bank/import/monitoring revisions remain uncommitted on baseline 7bd65f6; no live data changed.`
-- Last successful verification: `2026-11-17 PublicBankManagementTest 17 passed / 214 assertions (SQLite); Pint, TypeScript, editor diagnostics, route registration, build and diff check passed. MariaDB concurrency unverified.`
-- Current blocker: `B-007 is resolved locally. Full participant start/open browser flow is still unverified without an eligible token/session.`
-- Human visual review: `Owner reviewed the current UI and reported it acceptable on 2026-11-12. This acceptance covers the reviewed package/session-detail changes, not complete production readiness or four-subject participant execution.`
-- Next exact action: `Owner reviews monitoring heartbeat, participant position, completed-subject feed, and mobile/desktop recovery behavior. Authenticated browser verification and MariaDB concurrency remain pending.`
-- Last updated: `2026-11-17`
+- Current branch: `feature/practical-exam`
+- Latest work: `Added Admin → Ujian Publik → Hasil Ujian → Hasil Ujian Praktik. It recaps Quran and Sholat values, uses the strict practical threshold >80, identifies both staff examiners only for Admin, and downloads an XLSX workbook.`
+- Last successful verification: `2026-11-21 AdminPracticalExamResultsTest + PublicExamAdminPagesTest: 12 passed / 259 assertions; Pint, TypeScript, Vite production build, route registration, diff check, and editor diagnostics passed.`
+- Current blocker: `No policy blocker. Human visual review and MariaDB-specific concurrency remain unverified.`
+- Human visual review: `HUMAN VISUAL REVIEW REQUIRED for the new Admin recap page and XLSX downloaded workbook.`
+- Next exact action: `Owner reviews the Admin recap and downloaded workbook. Commit only with explicit owner approval.`
+- Last updated: `2026-11-21`
