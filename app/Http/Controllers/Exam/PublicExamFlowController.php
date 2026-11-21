@@ -150,7 +150,7 @@ class PublicExamFlowController extends Controller
         $attemptId = DB::transaction(function () use ($participant, $package): int {
             $person = DB::table('exam_public_participants')->where('id', $participant)->firstOrFail();
             $session = DB::table('exam_public_sessions')->where('id', $person->exam_public_session_id)->lockForUpdate()->first();
-            abort_unless($session && $session->status === 'published' && $session->opens_at <= now() && $session->closes_at > now(), 403);
+            abort_unless($session && $session->status === 'published' && $session->opens_at <= now() && $session->closes_at > now(), 403, 'Sesi ujian sudah tidak aktif.');
             $person = DB::table('exam_public_participants')->where('id', $participant)->lockForUpdate()->firstOrFail();
             $assignment = DB::table('exam_public_session_packages as pivot')
                 ->join('exam_public_packages as package', 'package.id', '=', 'pivot.exam_public_package_id')
@@ -158,7 +158,7 @@ class PublicExamFlowController extends Controller
                 ->where('pivot.exam_public_session_id', $session->id)->where('pivot.exam_public_package_id', $package)
                 ->where('package.status', 'published')->where('subject.is_active', true)
                 ->first(['pivot.exam_public_subject_id', 'pivot.sort_order', 'package.duration_minutes', 'package.randomize_questions']);
-            abort_unless($assignment, 403);
+            abort_unless($assignment, 403, 'Mapel ini tidak tersedia untuk dimulai. Periksa status paket dan jenis mapelnya.');
             abort_unless(DB::table('exam_public_packages')->where('id', $package)->whereNotNull('passing_score')
                 ->whereNotNull('allow_retry')->whereNotNull('show_result_to_participant')->exists(), 422, 'Pengaturan paket belum lengkap.');
 

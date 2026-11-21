@@ -60,6 +60,17 @@ test('admin can download the combined practical recap as an xlsx workbook', func
         'exam_public_participant_id' => $participant, 'exam_public_package_id' => $package, 'exam_public_subject_id' => $subject,
         'attempt_type' => 'primary', 'attempt_number' => 1, 'status' => 'submitted', 'started_at' => now(), 'expires_at' => now()->addHour(), 'percentage_score' => 88.5,
     ]);
+    $secondSubject = DB::table('exam_public_subjects')->insertGetId(['name' => 'Bahasa Arab', 'code' => 'ARAB']);
+    $secondPackage = DB::table('exam_public_packages')->insertGetId([
+        'exam_public_subject_id' => $secondSubject, 'title' => 'Paket Bahasa Arab', 'code' => 'ARAB-01', 'passing_score' => 65,
+    ]);
+    DB::table('exam_public_session_packages')->insert([
+        'exam_public_session_id' => $session, 'exam_public_package_id' => $secondPackage, 'exam_public_subject_id' => $secondSubject, 'sort_order' => 1,
+    ]);
+    DB::table('exam_public_subject_attempts')->insert([
+        'exam_public_participant_id' => $participant, 'exam_public_package_id' => $secondPackage, 'exam_public_subject_id' => $secondSubject,
+        'attempt_type' => 'primary', 'attempt_number' => 1, 'status' => 'submitted', 'started_at' => now(), 'expires_at' => now()->addHour(), 'percentage_score' => 77,
+    ]);
 
     $response = $this->actingAs($admin)
         ->get(route('admin.public-exams.results.practical.export', ['session' => $session]));
@@ -82,7 +93,7 @@ test('admin can download the combined practical recap as an xlsx workbook', func
             ->and($rows[0]->toArray())->toContain("Baca Al-Qur'an", 'Rata-rata Praktik', 'Kelulusan Praktik')
             ->and($rows[1]->toArray())
             ->toMatchArray([
-                0 => 'PRACTICAL101', 1 => "'=Peserta Aman", 4 => 88.5, 6 => 88.5, 8 => 'LULUS MAPEL',
+                0 => 'PRACTICAL101', 1 => "'=Peserta Aman", 4 => 88.5, 6 => 88.5, 8 => 'LULUS MAPEL', 9 => 77, 11 => 77, 13 => 'LULUS MAPEL',
                 27 => 90, 28 => 88.24, 29 => 89.12, 30 => 'LULUS', 31 => 'Quran: =Catatan Quran; Sholat: =Catatan Sholat',
             ]);
     } finally {

@@ -20,7 +20,7 @@ import { confirmExamSubmission } from '@/utils/swal';
 import { Head } from '@inertiajs/react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 
 type Package = {
     id: number;
@@ -99,6 +99,7 @@ export default function PublicExam() {
     const [busy, setBusy] = useState(false);
     const [theme, setTheme] = useState<'light' | 'dark'>('dark');
     const [serverTime, setServerTime] = useState('');
+    const startInFlight = useRef(false);
 
     usePublicExamMonitoring({
         enabled: participant !== null && workspace === null,
@@ -232,20 +233,25 @@ export default function PublicExam() {
         });
     };
     const start = async (pack: Package) => {
-        if (!participant) return;
-        await run(async () => {
-            const attemptId = Number(
-                (
-                    await axios.post(
-                        route('public-exam.start', {
-                            participant,
-                            package: pack.id,
-                        }),
-                    )
-                ).data.attempt_id,
-            );
-            await loadAttempt(attemptId, pack);
-        });
+        if (!participant || startInFlight.current) return;
+        startInFlight.current = true;
+        try {
+            await run(async () => {
+                const attemptId = Number(
+                    (
+                        await axios.post(
+                            route('public-exam.start', {
+                                participant,
+                                package: pack.id,
+                            }),
+                        )
+                    ).data.attempt_id,
+                );
+                await loadAttempt(attemptId, pack);
+            });
+        } finally {
+            startInFlight.current = false;
+        }
     };
     const submitExpired = async (attemptId: number) => {
         if (!participant) return;
@@ -258,17 +264,22 @@ export default function PublicExam() {
     };
     const finish = async () => {
         if (!participant) return;
-        setWorkspace(null);
-        setActivePackage(null);
-        const refreshed = await reloadDashboard(participant);
-        if (refreshed.result.completed) {
-            await Swal.fire({
-                icon: 'success',
-                title: 'Semua mapel selesai',
-                text: 'Jawaban dan nilai kamu sudah dihitung oleh sistem.',
-                confirmButtonText: 'Tutup',
-                confirmButtonColor: '#f59e0b',
-            });
+        setBusy(true);
+        try {
+            const refreshed = await reloadDashboard(participant);
+            setWorkspace(null);
+            setActivePackage(null);
+            if (refreshed.result.completed) {
+                await Swal.fire({
+                    icon: 'success',
+                    title: 'Semua mapel selesai',
+                    text: 'Jawaban dan nilai kamu sudah dihitung oleh sistem.',
+                    confirmButtonText: 'Tutup',
+                    confirmButtonColor: '#f59e0b',
+                });
+            }
+        } finally {
+            setBusy(false);
         }
     };
     const pasteToken = async () => {
@@ -346,6 +357,7 @@ export default function PublicExam() {
                     <DashboardView
                         dashboard={dashboard}
                         busy={busy}
+                        error={error}
                         start={start}
                         submitExpired={submitExpired}
                         loadAttempt={loadAttempt}
@@ -417,6 +429,7 @@ function PublicExamSecurityInfo({ isDark }: { isDark: boolean }) {
 function DashboardView({
     dashboard,
     busy,
+    error,
     start,
     submitExpired,
     loadAttempt,
@@ -424,6 +437,7 @@ function DashboardView({
 }: {
     dashboard: Dashboard;
     busy: boolean;
+    error: string;
     start: (pack: Package) => Promise<void>;
     submitExpired: (attemptId: number) => Promise<void>;
     loadAttempt: (id: number, pack?: Package) => Promise<void>;
@@ -431,6 +445,12 @@ function DashboardView({
 }) {
     return (
         <section className="space-y-5">
+            {error && (
+                <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300">
+                    <i className="fa-solid fa-triangle-exclamation mr-2" aria-hidden="true" />
+                    {error}
+                </div>
+            )}
             {dashboard.result.completed && (
                 <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 shadow-lg shadow-emerald-950/10 dark:bg-emerald-500/10" role="status">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

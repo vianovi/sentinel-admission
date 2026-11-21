@@ -1,3 +1,28 @@
+# 2026-11-21 Public exam start rate-limit guard
+
+- Diagnosed the live `Too Many Attempts` response as the existing `throttle:10,1` limit on the public start endpoint, not a backend processing delay. Added a synchronous `useRef` in the public exam page so rapid clicks cannot dispatch concurrent start requests before React re-renders the disabled state.
+- Verification: `npx tsc --noEmit` and `git diff --check` passed. No schema or participant data changed. After the limiter has been hit, the current client/IP window must expire (about one minute) before retrying.
+
+# 2026-11-21 Public exam next-subject transition feedback
+
+- Hardened the post-submit transition: dashboard refresh completes before the exam panel is removed, and the dashboard remains busy during that refresh so stale subject cards cannot be clicked during the race. Backend start errors are now rendered in the dashboard instead of silently looking like a button reset.
+- Verification: `php artisan test --compact tests/Feature/PublicExamFlowTest.php` passed (28 tests / 344 assertions); `npx tsc --noEmit`, `npx vite build`, and `git diff --check` passed. Build retains the existing stale Browserslist warning.
+- Existing backend coverage includes sequential 1–5 package start/submit flows and passes. If the live error now reports `Paket belum memiliki soal aktif`, `Mapel tidak aktif`, or `Paket belum memiliki konfigurasi`, the session data must be corrected in Admin rather than bypassing that backend guard.
+- Browser end-to-end submit/start remains **UNVERIFIED** because the local browser previously loaded the page over HTTP while asset URLs used HTTPS.
+
+# 2026-11-21 Practical recap export subject columns
+
+- Fixed XLSX written-subject values being blank when a session used custom subject codes/names. Export slots now follow the session package order instead of a hard-coded `IPAS`/`MTK`/`BINDO`/`PAIBP` name map; the existing four subject blocks in the workbook remain unchanged.
+- Added regression coverage with a custom `ARAB` subject and submitted score. Verification: `php artisan test --compact tests/Feature/AdminPracticalExamResultsTest.php tests/Feature/PublicExamRecapTemplateTest.php` passed (4 tests / 90 assertions); Pint and `git diff --check` passed.
+- No schema or participant data changed. The workbook template currently exposes four written-subject blocks; sessions with more than four assignments still require a separate template expansion decision.
+
+# 2026-11-21 Public exam fullscreen cleanup after submit
+
+- Fixed the public exam transition where returning from a submitted fullscreen attempt left the document in fullscreen, preventing reliable interaction with the next subject card. The shared `useFullscreenEnforcement` cleanup now removes listeners and exits document fullscreen after the attempt panel unmounts.
+- Verification: `php artisan test --compact tests/Feature/PublicExamFlowTest.php` passed (28 tests / 344 assertions); `npx tsc --noEmit`, `npx vite build`, and `git diff --check` passed. Build retains the existing stale Browserslist warning.
+- Playwright browser smoke was attempted at `http://localhost:8080/public-exam`, but the local page referenced `https://localhost:8080/build/...`, producing `ERR_SSL_PROTOCOL_ERROR`; fullscreen submit/dashboard interaction is therefore **UNVERIFIED** in browser. No participant data or schema changed. Graphify was attempted but unavailable because its MCP call required approval under the current policy.
+- Next: owner should retry the exact submit → next subject flow in the local browser; review the one-file hook change before commit.
+
 # 2026-11-20 Staff Praktik Sholat examiner name visibility
 
 - Staff roster and worksheet no longer query, send, or display the examiner's name or ID. The assessment status remains visible, and another Staff account still cannot edit an existing assessment. `examiner_id` continues to be stored from the authenticated Staff account for a future Admin recap; no Admin recap UI or aggregate-score policy was added.

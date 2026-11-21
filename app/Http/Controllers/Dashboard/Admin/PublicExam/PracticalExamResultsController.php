@@ -196,10 +196,8 @@ class PracticalExamResultsController extends Controller
         $columns = array_fill(0, 20, null);
         $notes = [];
 
-        foreach ($subjects as $subject) {
-            $slot = $this->subjectSlot($subject);
-
-            if ($slot === null) {
+        foreach ($subjects->values() as $slot => $subject) {
+            if ($slot >= 4) {
                 continue;
             }
 
@@ -224,18 +222,5 @@ class PracticalExamResultsController extends Controller
         }
 
         return ['subjects' => $columns, 'notes' => implode('; ', $notes)];
-    }
-
-    private function subjectSlot(object $subject): ?int
-    {
-        $key = preg_replace('/[^A-Z0-9]/', '', strtoupper($subject->subject_code ?: $subject->subject_name));
-
-        return match ($key) {
-            'IPAS', 'ILMUPENGETAHUANALAMDANSOSIAL' => 0,
-            'MTK', 'MATEMATIKA' => 1,
-            'BINDO', 'BAHASAINDONESIA', 'INDONESIA' => 2,
-            'PAIBP', 'PAI', 'PENDIDIKANAGAMAISLAM', 'PENDIDIKANAGAMAISLAMDANBUDIPEKERTI' => 3,
-            default => null,
-        };
     }
 }

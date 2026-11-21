@@ -156,6 +156,9 @@ export function useFullscreenEnforcement({
             if (fullscreenCheckTimeout.current !== null) {
                 window.clearTimeout(fullscreenCheckTimeout.current);
             }
+            if (document.fullscreenElement && document.exitFullscreen) {
+                void document.exitFullscreen().catch(() => {});
+            }
         };
     }, [isRunning, reportViolation]);
 
