@@ -2,7 +2,6 @@
 
 namespace App\Services\Exam;
 
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -18,12 +17,20 @@ class PublicSessionTokenService
 
             $tokens = DB::table('exam_public_session_tokens')->where('exam_public_session_id', $sessionId);
             $token = (clone $tokens)->latest('id')->lockForUpdate()->first();
-            $expiresAt = Carbon::parse($session->opens_at)->max(now())->addMinutes($session->token_rotation_minutes)
-                ->min(Carbon::parse($session->closes_at));
+            $expiresAt = $session->closes_at;
             if ($token) {
                 (clone $tokens)->where('id', '!=', $token->id)->delete();
             }
-            if ($token && strlen($token->token) === 5 && $token->max_uses === null && $token->expires_at && $token->expires_at > now() && $token->expires_at <= $expiresAt) {
+            if ($token && $token->max_uses === null) {
+                if ($token->expires_at !== $expiresAt) {
+                    DB::table('exam_public_session_tokens')->where('id', $token->id)->update([
+                        'expires_at' => $expiresAt,
+                        'updated_at' => now(),
+                    ]);
+
+                    return DB::table('exam_public_session_tokens')->find($token->id);
+                }
+
                 return $token;
             }
 

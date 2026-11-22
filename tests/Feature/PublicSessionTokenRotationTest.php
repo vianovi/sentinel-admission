@@ -15,7 +15,7 @@ test('public admission accepts self entered identity and retries do not duplicat
     $this->getJson(route('public-exam.dashboard', $id))->assertForbidden();
 });
 
-test('automatic rotation preserves one token and rejects its predecessor without ending participant access', function () {
+test('token remains stable until the session closes without ending participant access', function () {
     [$session] = publicTokenFixture();
     DB::table('exam_public_sessions')->where('id', $session)->update(['token_rotation_minutes' => 5]);
     DB::table('exam_public_session_tokens')->where('token', 'ROOM01')->update(['expires_at' => now()->addMinutes(5)]);
@@ -24,10 +24,9 @@ test('automatic rotation preserves one token and rejects its predecessor without
     ])->assertSuccessful();
     $secret = collect($join->headers->getCookies())->first(fn ($cookie) => $cookie->getName() === 'public_exam_session')->getValue();
     $this->travel(5)->minutes();
-    $this->getJson(route('public-exam.session', 'ROOM01'))->assertNotFound();
     $this->artisan('exam:rotate-public-tokens')->assertSuccessful();
     $token = DB::table('exam_public_session_tokens')->where('exam_public_session_id', $session)->value('token');
-    expect($token)->not->toBe('ROOM01');
+    expect($token)->toBe('ROOM01');
     $this->artisan('exam:rotate-public-tokens')->assertSuccessful();
     expect(DB::table('exam_public_session_tokens')->where('exam_public_session_id', $session)->count())->toBe(1)
         ->and(DB::table('exam_public_session_tokens')->where('exam_public_session_id', $session)->value('token'))->toBe($token);
@@ -75,13 +74,13 @@ test('interval settings enforce validation and authorization', function () {
     $this->assertDatabaseHas('exam_public_sessions', ['id' => $session, 'token_rotation_minutes' => 10]);
 });
 
-test('public admission validates identity and refuses expired tokens without creating records', function () {
+test('public admission ignores stale token expiry while the session remains open', function () {
     publicTokenFixture();
     $count = DB::table('exam_public_participants')->count();
     $this->postJson(route('public-exam.join', 'ROOM01'), ['entry_key' => 'invalid'])->assertUnprocessable();
     DB::table('exam_public_session_tokens')->where('token', 'ROOM01')->update(['expires_at' => now()]);
-    $this->postJson(route('public-exam.join', 'ROOM01'), ['name' => 'Person', 'school_origin' => 'School', 'entry_key' => (string) Str::uuid()])->assertForbidden();
-    expect(DB::table('exam_public_participants')->count())->toBe($count);
+    $this->postJson(route('public-exam.join', 'ROOM01'), ['name' => 'Person', 'school_origin' => 'School', 'entry_key' => (string) Str::uuid()])->assertSuccessful();
+    expect(DB::table('exam_public_participants')->count())->toBe($count + 1);
 });
 
 function publicTokenFixture(): array

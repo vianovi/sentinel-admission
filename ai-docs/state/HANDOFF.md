@@ -1,3 +1,19 @@
+# 2026-11-21 Full database backup
+
+- Created read-only MariaDB dump at `database/backups/sentinel_admission_db_20261121_full.sql` without migrations, writes, or schema changes. Dump size: 464,924,112 bytes; SHA-256: `4f318916478ec4c14d5f476369fba8bfc86a25153f871b289baef44dfb089553`; contains 49 `CREATE TABLE` statements and 469 `INSERT INTO` statements.
+- The first incompatible client attempt created and removed only an empty local target file; the successful `mariadb-dump --single-transaction --routines --events --triggers --hex-blob` completed successfully. Existing uncommitted code changes were not altered or committed.
+
+# 2026-11-21 Public token regeneration removed (uncommitted)
+
+- Removed the automatic public room-token rotation schedule. `PublicSessionTokenService` now keeps the existing token and extends its expiry to the session `closes_at` when needed, so an already-running session keeps the same code safely until it closes. Public token guards now use the session close time rather than a stale token expiry, and Admin copy says the token remains fixed until session end.
+- Updated token rotation regression expectations. Verification: `php artisan test --compact tests/Feature/PublicSessionTokenRotationTest.php tests/Feature/PublicSessionV2Test.php` passed (19 tests / 157 assertions); Pint, TypeScript, and `git diff --check` passed. Changes remain uncommitted.
+- The legacy `exam:rotate-public-tokens` command remains available for compatibility but is no longer scheduled and no longer changes the token value.
+
+# 2026-11-21 Token rotation interval task (uncommitted)
+
+- After commit `f0fcf95`, changed the default public room-token rotation interval from 5 to 25 minutes in the session creation controller, migration default, and Admin session form. Updated the affected rotation test's default-time assumption. Existing sessions with an explicitly stored value remain unchanged.
+- Verification: `php artisan test --compact tests/Feature/PublicSessionTokenRotationTest.php tests/Feature/PublicSessionV2Test.php` passed (19 tests / 159 assertions); Pint and `git diff --check` passed. Changes intentionally remain uncommitted per owner instruction.
+
 # 2026-11-21 Public exam start rate-limit guard
 
 - Diagnosed the live `Too Many Attempts` response as the existing `throttle:10,1` limit on the public start endpoint, not a backend processing delay. Added a synchronous `useRef` in the public exam page so rapid clicks cannot dispatch concurrent start requests before React re-renders the disabled state.
@@ -652,3 +668,9 @@ Do not trust this file if its Git state differs from the repository. Reconcile a
 - Added Staff Quran roster and worksheet under the same slate/amber theme as Prayer. Staff sees only completed public-exam participants, assessment status, three bounded inputs (Tajwid 0–30, Makhorijul 0–30, Kelancaran 0–40), remarks, and a direct sum out of 100. Examiner identity remains account-derived and hidden from Staff props.
 - Added `exam_public_quran_assessments` migration, Staff routes/controller, navigation link, and focused Pest coverage. Migration applied to MariaDB as batch 10.
 - Verification: Quran + Prayer feature tests passed (11 tests, 144 assertions), Pint passed, TypeScript passed, production build passed with the existing stale Browserslist warning. Browser review remains **HUMAN REVIEW REQUEST**; no Playwright used.
+
+# 2026-11-21 Practical recap export XML escaping
+
+- Fixed HTTP 500 in `PublicExamRecapTemplateService` when exported text contains XML-special characters such as `&`. Values are now appended through `DOMDocument::createTextNode()` so XML escaping occurs safely.
+- Added regression coverage using `Sekolah 1&4 banjarnegara`.
+- Verification: `vendor/bin/pint --dirty --format agent`, `php artisan test --compact tests/Feature/PublicExamRecapTemplateTest.php tests/Feature/AdminPracticalExamResultsTest.php` (4 passed / 92 assertions), and `git diff --check` passed. No commit created.

@@ -133,7 +133,9 @@ class PublicExamRecapTemplateService
 
             $isNumber = is_int($value) || is_float($value);
             $cell->setAttribute('t', $isNumber ? 'n' : 'str');
-            $cell->appendChild($document->createElementNS('http://schemas.openxmlformats.org/spreadsheetml/2006/main', 'v', $isNumber ? (string) $value : $this->safeText((string) $value)));
+            $valueNode = $document->createElementNS('http://schemas.openxmlformats.org/spreadsheetml/2006/main', 'v');
+            $valueNode->appendChild($document->createTextNode($isNumber ? (string) $value : $this->safeText((string) $value)));
+            $cell->appendChild($valueNode);
         }
     }
 

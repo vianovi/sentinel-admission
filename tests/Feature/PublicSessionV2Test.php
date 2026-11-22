@@ -103,15 +103,14 @@ test('admin creates a four-subject draft then publishes and issues a room token'
     $token = DB::table('exam_public_session_tokens')->where('exam_public_session_id', $session)->value('token');
     expect(strlen($token))->toBe(5);
     $this->postJson(route('admin.exams.public-v2.sessions.tokens.store', $session))->assertGone();
-    $this->travel(5)->minutes();
+    $this->travel(25)->minutes();
     $this->artisan('exam:rotate-public-tokens')->assertSuccessful();
     $replacement = DB::table('exam_public_session_tokens')->where('exam_public_session_id', $session)->value('token');
     $this->app['auth']->logout();
     expect(DB::table('exam_public_sessions')->where('id', $session)->value('status'))->toBe('published')
-        ->and(DB::table('exam_public_session_tokens')->where('token', $token)->exists())->toBeFalse()
-        ->and(DB::table('exam_public_session_tokens')->where('token', $replacement)->exists())->toBeTrue();
-    $this->getJson(route('public-exam.session', $token))->assertNotFound();
-    $this->getJson(route('public-exam.session', $replacement))->assertSuccessful()->assertJsonPath('session.order_type', 'sequential');
+        ->and(DB::table('exam_public_session_tokens')->where('token', $token)->exists())->toBeTrue()
+        ->and($replacement)->toBe($token);
+    $this->getJson(route('public-exam.session', $token))->assertSuccessful()->assertJsonPath('session.order_type', 'sequential');
     expect(DB::table('exam_sessions')->count())->toBe(0);
 });
 

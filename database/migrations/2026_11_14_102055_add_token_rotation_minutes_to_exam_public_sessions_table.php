@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('exam_public_sessions', function (Blueprint $table) {
-            $table->unsignedInteger('token_rotation_minutes')->default(5);
+            $table->unsignedInteger('token_rotation_minutes')->default(25);
         });
     }
 

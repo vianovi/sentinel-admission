@@ -55,7 +55,6 @@ class PublicExamFlowController extends Controller
             abort_unless($access, 403, 'Token telah berganti. Gunakan token terbaru.');
             abort_unless($session && $session->status === 'published'
                 && $session->opens_at <= now() && $session->closes_at > now()
-                && (! $access->expires_at || $access->expires_at > now())
                 && ($access->max_uses === null || $access->used_count < $access->max_uses), 403);
             $packageCount = DB::table('exam_public_session_packages')->where('exam_public_session_id', $session->id)->count();
             abort_unless($packageCount >= 1 && $packageCount <= 5 && DB::table('exam_public_session_packages as assignment')
@@ -341,7 +340,6 @@ class PublicExamFlowController extends Controller
         abort_unless($access, 404);
         $session = DB::table('exam_public_sessions')->where('id', $access->exam_public_session_id)->first();
         abort_unless($session && $session->status === 'published' && $session->opens_at <= now() && $session->closes_at > now()
-            && (! $access->expires_at || $access->expires_at > now())
             && ($access->max_uses === null || $access->used_count < $access->max_uses), 404);
         $access->session = $session;
 

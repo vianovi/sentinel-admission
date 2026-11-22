@@ -60,7 +60,7 @@ class PublicSessionV2Controller extends Controller
                 'order_type' => $data['order_type'],
                 'time_source' => $data['time_source'] ?? 'server',
                 'status' => 'draft',
-                'token_rotation_minutes' => $data['token_rotation_minutes'] ?? 5,
+                'token_rotation_minutes' => $data['token_rotation_minutes'] ?? 25,
                 'created_by' => $request->user()->id,
                 'created_at' => now(), 'updated_at' => now(),
             ]);
