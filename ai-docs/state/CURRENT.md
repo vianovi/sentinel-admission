@@ -1,15 +1,12 @@
 # Current Production Audit State
 
-- Execution mode: `active`
-- Master status: `in_progress`
-- Active task: `feat/practical-exam`
-- Active slice: `admin-practical-exam-recap`
-- Slice phase: `implemented_code_verified`
-- Repository root: `/home/silinux/Documents/MyPlaygraund/Laravel-Project/sentinel-admission`
-- Current branch: `feature/practical-exam`
-- Latest work: `Added Admin → Ujian Publik → Hasil Ujian → Hasil Ujian Praktik. It recaps Quran and Sholat values, uses the strict practical threshold >80, identifies both staff examiners only for Admin, and downloads an XLSX workbook.`
-- Last successful verification: `2026-11-21 AdminPracticalExamResultsTest + PublicExamAdminPagesTest: 12 passed / 259 assertions; Pint, TypeScript, Vite production build, route registration, diff check, and editor diagnostics passed.`
-- Current blocker: `No policy blocker. Human visual review and MariaDB-specific concurrency remain unverified.`
-- Human visual review: `HUMAN VISUAL REVIEW REQUIRED for the new Admin recap page and XLSX downloaded workbook.`
-- Next exact action: `Owner reviews the Admin recap and downloaded workbook. Commit only with explicit owner approval.`
-- Last updated: `2026-11-21`
+- Last updated: `2026-12-11`
+- Execution mode: `active`; master audit status: `in_progress` (the separate audit queue is unchanged).
+- Current branch: `feature/practical-exam` at `6b3447297e4725e9935d76d7002f0cba3b4bd758`, tracking `origin/feature/practical-exam`; working tree was clean before this state edit.
+- Current focus: reconcile actual branch contents and recorded state, then evaluate and discuss the order, conflicts, verification, and promotion of outstanding branches into `develop`. Do not merge, rebase, reset the database, or promote to `main` as part of this state update.
+- Exam status on this branch: practical exam and scoring, including backend and frontend, have been implemented. Owner reports they were used in a real exam with 31 participants, data was recorded, request load was stable, and users reported no issues. Owner also reports the Admin panel and downloaded XLSX are working. Treat the exam area as operationally clear for the current synchronization discussion; these owner-reported results are not a substitute for an independently reproduced browser or concurrency test.
+- Recorded automated evidence: on `2026-11-21`, `AdminPracticalExamResultsTest` and `PublicExamAdminPagesTest` passed (12 tests / 259 assertions), with Pint, TypeScript, Vite build, route registration, diff check, and editor diagnostics passing. These are historical results, not rerun in this update.
+- Browser evidence distinction: earlier handoff entries marked specific local automated end-to-end flows unverified because of HTTPS asset mismatch or unavailable authenticated sessions. The later real exam and owner-observed Admin/XLSX usage supersede the implication that the feature has never been exercised in a browser; they do not establish that the earlier automated browser scenarios were rerun.
+- MariaDB evidence distinction: migrations through batch 10 are applied to the configured MariaDB database, and the real 31-participant exam provides operational evidence under actual load. The historical `MariaDB concurrency unverified` note refers specifically to controlled concurrent row-lock/race scenarios (simultaneous start, answer, submit, close, token issuance, or assessment edits), not to a claim that MariaDB or the exam failed. Do not treat that isolated stress-test gap as a new exam blocker without a concrete finding.
+- Database safety checkpoint: full dump `database/backups/sentinel_admission_db_20261211_full.sql` was created from `sentinel_admission_db` and rechecked: 527,051,038 bytes, SHA-256 `bf7872e38752f4953ae8ef58bc533c9ac9ef4c6531b7ed54508dd55211589c5e`, 49 `CREATE TABLE` statements, 528 `INSERT INTO` statements, and a `Dump completed` footer. Restore has not been tested. No database reset is authorized in this step.
+- Next exact action: inventory each branch against `develop`, identify unique commits and overlapping changes, and present a concrete integration order and risks for owner discussion before any merge or rebase. The audit queue order remains unchanged; its MariaDB concurrency reminder is queued for later verification.
